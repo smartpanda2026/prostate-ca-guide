@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prostate Cancer Care · Radiation + Chemo by Stage</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f5fb;
+            color: #1a2634;
+            padding: 2rem 1.5rem;
+            line-height: 1.6;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 1.8rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0b1e33;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .header h1 span {
+            background: linear-gradient(135deg, #1a5c8a, #2d8bcb);
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .subhead {
+            color: #2d577b;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Abbreviation section */
+        .abbrev-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #e2ecf5;
+        }
+        .abbrev-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+            gap: 0.8rem 1.5rem;
+            margin-top: 0.8rem;
+        }
+        .abbrev-item {
+            background: #f4f9ff;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+        .abbrev-item strong {
+            color: #124b72;
+            font-weight: 600;
+        }
+
+        /* Stage-based cards */
+        .stage-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+        .stage-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.6rem 1.8rem;
+            box-shadow: 0 6px 14px rgba(0, 20, 40, 0.04);
+            border: 1px solid #eef3f9;
+            transition: 0.2s;
+        }
+        .stage-card:hover {
+            border-color: #b8d0e5;
+        }
+        .stage-card h3 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #0a2942;
+            border-bottom: 2px solid #edf3fa;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stage-card .badge-stage {
+            background: #1a5c8a;
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            margin-left: auto;
+            font-weight: 500;
+        }
+        .stage-card .tx-line {
+            margin-bottom: 0.8rem;
+            padding-left: 0.2rem;
+            border-left: 3px solid #c6d9eb;
+            padding-left: 0.8rem;
+        }
+        .stage-card .tx-line strong {
+            color: #134b72;
+            display: block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .stage-card .tx-line .detail {
+            font-size: 0.95rem;
+        }
+
+        .dosage-badge {
+            background: #e8f0fa;
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            display: inline-block;
+        }
+
+        /* Interactive table */
+        .interactive-section {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            border: 1px solid #e2ecf5;
+            margin-top: 0.5rem;
+        }
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            margin: 1.2rem 0 1.8rem;
+        }
+        .filter-btn {
+            background: #eef3f9;
+            border: none;
+            padding: 0.5rem 1.3rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #1d4460;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 0.9rem;
+        }
+        .filter-btn.active {
+            background: #1a5c8a;
+            color: white;
+            box-shadow: 0 2px 8px rgba(26,92,138,0.25);
+        }
+        .filter-btn:hover { background: #d0e0ef; }
+        .filter-btn.active:hover { background: #124a73; }
+
+        .rec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        .rec-table th {
+            text-align: left;
+            padding: 0.7rem 0.3rem 0.7rem 0;
+            font-weight: 600;
+            color: #1f4a69;
+            border-bottom: 2px solid #dbe6f0;
+        }
+        .rec-table td {
+            padding: 0.8rem 0.3rem 0.8rem 0;
+            border-bottom: 1px solid #eaeef5;
+            vertical-align: top;
+        }
+        .rec-table tr:last-child td { border-bottom: none; }
+        .rec-table .drug-name {
+            font-weight: 600;
+            color: #0a2942;
+        }
+
+        .footnote {
+            margin-top: 2rem;
+            background: #f2f8fe;
+            padding: 1.2rem 1.8rem;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            border-left: 4px solid #3f8ab3;
+        }
+
+        @media (max-width: 1024px) {
+            .stage-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 700px) {
+            .stage-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <div class="header">
+        <h1>
+            🧬 Prostate Cancer · Radiation & Chemo by Stage
+            <span>US · CAN · EU</span>
+        </h1>
+        <div class="subhead">Full treatment pathways with integrated radiation & chemotherapy — all abbreviations spelled out</div>
+    </div>
+
+    <!-- ===== ABBREVIATIONS FULL SPELLING ===== -->
+    <div class="abbrev-card">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.4rem;">
+            <h3 style="font-weight: 600; color: #0a2942; font-size: 1.1rem;">📖 Abbreviation glossary (full spelling)</h3>
+        </div>
+        <div class="abbrev-grid">
+            <div class="abbrev-item"><strong>EBRT</strong> = External Beam Radiotherapy (radiation from outside the body)</div>
+            <div class="abbrev-item"><strong>ADT</strong> = Androgen Deprivation Therapy (hormone therapy)</div>
+            <div class="abbrev-item"><strong>RP</strong> = Radical Prostatectomy (surgical removal of prostate)</div>
+            <div class="abbrev-item"><strong>mHSPC</strong> = Metastatic Hormone-Sensitive Prostate Cancer</div>
+            <div class="abbrev-item"><strong>mCRPC</strong> = Metastatic Castration-Resistant Prostate Cancer</div>
+            <div class="abbrev-item"><strong>PSMA PET/CT</strong> = Prostate-Specific Membrane Antigen PET imaging</div>
+            <div class="abbrev-item"><strong>mpMRI</strong> = Multiparametric MRI (detailed prostate imaging)</div>
+            <div class="abbrev-item"><strong>ARPI</strong> = Androgen Receptor Pathway Inhibitor (e.g., abiraterone, enzalutamide)</div>
+            <div class="abbrev-item"><strong>177Lu‑PSMA</strong> = Lutetium‑177 PSMA radioligand therapy</div>
+            <div class="abbrev-item"><strong>GG</strong> = Grade Group (GG1 = Gleason ≤6, low risk)</div>
+            <div class="abbrev-item"><strong>BID</strong> = Twice daily (bis in die)</div>
+            <div class="abbrev-item"><strong>Q3W</strong> = Every 3 weeks</div>
+            <div class="abbrev-item"><strong>Q2W</strong> = Every 2 weeks</div>
+        </div>
+    </div>
+
+    <!-- ===== STAGE-BASED CARDS: RADIATION + CHEMO ===== -->
+    <div class="stage-grid">
+        <!-- Localized / Low-Intermediate -->
+        <div class="stage-card">
+            <h3>🔬 Localized <span class="badge-stage">Low–Intermediate</span></h3>
+            <div class="tx-line">
+                <strong>Radiation</strong>
+                <div class="detail"><strong>EBRT</strong> (External Beam Radiotherapy): 70–78 Gy total, 1.8–2 Gy per fraction; or <strong>Brachytherapy</strong> (LDR or HDR)</div>
+                <div class="dosage-badge">With short‑term ADT (4–6 months) for intermediate risk</div>
+            </div>
+            <div class="tx-line">
+                <strong>Chemotherapy</strong>
+                <div class="detail">Not standard for localized low/intermediate. <strong>Docetaxel</strong> may be considered in very high‑risk localized (selected trials).</div>
+            </div>
+            <div style="font-size:0.85rem; color:#3d5a78; margin-top:0.5rem; background:#f4f9ff; padding:0.4rem 0.8rem; border-radius:12px;">
+                <strong>US/Canada:</strong> Active surveillance preferred for low risk; EBRT ± short ADT for intermediate.<br>
+                <strong>EU/UK:</strong> Same, with EAU 2025 split favourable/unfavourable intermediate.
+            </div>
+        </div>
+
+        <!-- High-Risk / Locally Advanced -->
+        <div class="stage-card">
+            <h3>⚡ High‑Risk / Locally Advanced <span class="badge-stage">High</span></h3>
+            <div class="tx-line">
+                <strong>Radiation</strong>
+                <div class="detail"><strong>EBRT</strong> (External Beam Radiotherapy): 72–78 Gy + <strong>long‑term ADT</strong> (2–3 years). Boost to prostate bed if nodal involvement.</div>
+                <div class="dosage-badge">Combined with <strong>brachytherapy</strong> boost in some protocols</div>
+            </div>
+            <div class="tx-line">
+                <strong>Chemotherapy</strong>
+                <div class="detail"><strong>Docetaxel</strong> 75 mg/m² IV every 3 weeks × 6 cycles <em>plus</em> ADT + EBRT (STAMPEDE / PEACE‑1). <br> Alternative: <strong>Docetaxel 50 mg/m² Q2W</strong> (ARASAFE) lower toxicity.</div>
+                <div class="dosage-badge">With prednisone 5 mg BID</div>
+            </div>
+            <div style="font-size:0.85rem; color:#3d5a78; margin-top:0.5rem; background:#f4f9ff; padding:0.4rem 0.8rem; border-radius:12px;">
+                <strong>US/Canada:</strong> EBRT + long ADT + docetaxel; darolutamide added in some.<br>
+                <strong>EU/UK:</strong> Same, multidisciplinary mandatory.
+            </div>
+        </div>
+
+        <!-- Metastatic (mHSPC + mCRPC) -->
+        <div class="stage-card">
+            <h3>🧬 Metastatic <span class="badge-stage">mHSPC / mCRPC</span></h3>
+            <div class="tx-line">
+                <strong>Radiation</strong>
+                <div class="detail"><strong>EBRT</strong> to primary (prostate) ± metastases – SBRT (stereotactic) or <strong>177Lu‑PSMA</strong> radioligand therapy for PSMA‑positive mCRPC.</div>
+                <div class="dosage-badge">177Lu‑PSMA: 7.4 GBq (200 mCi) IV every 6 weeks × 4–6 cycles</div>
+            </div>
+            <div class="tx-line">
+                <strong>Chemotherapy</strong>
+                <div class="detail"><strong>Docetaxel</strong> 75 mg/m² Q3W + ADT + abiraterone/darolutamide for mHSPC (up to 6 cycles). <br> For mCRPC: <strong>Cabazitaxel</strong> 20–25 mg/m² Q3W after docetaxel; <strong>Mitoxantrone</strong> 12–14 mg/m² Q3W for palliation.</div>
+                <div class="dosage-badge">Cabazitaxel with prednisone 10 mg daily</div>
+            </div>
+            <div style="font-size:0.85rem; color:#3d5a78; margin-top:0.5rem; background:#f4f9ff; padding:0.4rem 0.8rem; border-radius:12px;">
+                <strong>US/Canada:</strong> 177Lu‑PSMA endorsed (NCCN/CUA 2024).<br>
+                <strong>EU/UK:</strong> 177Lu‑PSMA endorsed (EAU/ASCO 2025).
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== INTERACTIVE DETAILED TABLE ===== -->
+    <div class="interactive-section">
+        <h3 style="font-weight: 600; color: #0a2942;">📋 Detailed regimens by disease state</h3>
+        <p style="color: #2d577b; margin: 0.2rem 0 0.2rem; font-size: 0.95rem;">Filter to see radiation + chemo combinations for each clinical scenario</p>
+
+        <div class="filter-buttons" id="filterContainer">
+            <button class="filter-btn active" data-filter="all">📌 All</button>
+            <button class="filter-btn" data-filter="localized">🔬 Localized</button>
+            <button class="filter-btn" data-filter="highrisk">⚡ High‑Risk</button>
+            <button class="filter-btn" data-filter="mhspc">🧬 mHSPC</button>
+            <button class="filter-btn" data-filter="mcrpc">💊 mCRPC</button>
+        </div>
+
+        <table class="rec-table" id="recTable">
+            <thead>
+                <tr><th style="width:18%">Disease State</th><th style="width:32%">Radiation</th><th style="width:32%">Chemotherapy & Dosing</th><th style="width:18%">Region Notes</th></tr>
+            </thead>
+            <tbody>
+                <tr data-tags="localized">
+                    <td><strong>Low‑Risk Localized</strong><br><span style="font-size:0.8rem; color:#3d5a78;">GG1, PSA&lt;10, T1‑2a</span></td>
+                    <td>Active surveillance (preferred); <strong>EBRT</strong> (70–74 Gy) or brachytherapy if treatment chosen</td>
+                    <td>No chemotherapy. ADT not routinely used.</td>
+                    <td>US/CA: AUA/NCCN; EU: EAU recommends active surveillance</td>
+                </tr>
+                <tr data-tags="localized">
+                    <td><strong>Intermediate‑Risk</strong><br><span style="font-size:0.8rem; color:#3d5a78;">GG2‑3, PSA 10‑20</span></td>
+                    <td><strong>EBRT</strong> 76–78 Gy + short‑term <strong>ADT</strong> (4–6 mo); brachytherapy alternative</td>
+                    <td>Chemotherapy not standard. Consider docetaxel only in unfavourable intermediate (trials).</td>
+                    <td>EAU 2025 splits favourable/unfavourable</td>
+                </tr>
+                <tr data-tags="highrisk">
+                    <td><strong>High‑Risk / Locally Advanced</strong><br><span style="font-size:0.8rem; color:#3d5a78;">GG4‑5, PSA&gt;20, T3‑4</span></td>
+                    <td><strong>EBRT</strong> 78 Gy + long‑term <strong>ADT</strong> (2‑3 y); + brachytherapy boost for very high‑risk</td>
+                    <td><strong>Docetaxel</strong> 75 mg/m² IV Q3W × 6 cycles + prednisone 5 mg BID. Alternative: <strong>Docetaxel 50 mg/m² Q2W</strong> (ARASAFE).</td>
+                    <td>NCCN/EAU recommend triple therapy (ADT + EBRT + docetaxel) for high‑risk</td>
+                </tr>
+                <tr data-tags="mhspc">
+                    <td><strong>mHSPC</strong><br><span style="font-size:0.8rem; color:#3d5a78;">Metastatic, hormone‑sensitive</span></td>
+                    <td><strong>EBRT</strong> to primary prostate + metastases (palliative); <strong>177Lu‑PSMA</strong> not first‑line in mHSPC</td>
+                    <td><strong>Docetaxel</strong> 75 mg/m² Q3W × 6 cycles + ADT + <strong>Abiraterone</strong> (1000 mg daily) or <strong>Darolutamide</strong> (600 mg BID). Prednisone 5 mg BID.</td>
+                    <td>STAMPEDE/PEACE‑1: standard of care in US/CA/EU</td>
+                </tr>
+                <tr data-tags="mcrpc">
+                    <td><strong>mCRPC (post‑ARPI)</strong><br><span style="font-size:0.8rem; color:#3d5a78;">PSMA‑positive</span></td>
+                    <td><strong>177Lu‑PSMA</strong> 7.4 GBq (200 mCi) IV every 6 weeks × 4‑6 cycles; <strong>EBRT</strong> for symptomatic bone metastases</td>
+                    <td><strong>Cabazitaxel</strong> 20–25 mg/m² IV Q3W + prednisone 10 mg daily. <strong>Docetaxel</strong> if not previously used.</td>
+                    <td>NCCN/CUA/EAU all endorse 177Lu‑PSMA</td>
+                </tr>
+                <tr data-tags="mcrpc">
+                    <td><strong>mCRPC (palliative)</strong><br><span style="font-size:0.8rem; color:#3d5a78;">Symptomatic, after taxanes</span></td>
+                    <td><strong>EBRT</strong> for pain relief (8 Gy single fraction or 20 Gy/5 fx); <strong>Radium‑223</strong> for bone‑predominant (55 kBq/kg × 6 cycles)</td>
+                    <td><strong>Mitoxantrone</strong> 12–14 mg/m² IV Q3W + prednisone 5 mg BID or 10 mg daily. <strong>Cabazitaxel</strong> 15–20 mg/m² for fit patients.</td>
+                    <td>Cardiac monitoring required for mitoxantrone</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footnote">
+        <strong>📌 Integrated radiation + chemotherapy by stage — key references</strong><br>
+        • <strong>Localized:</strong> EBRT doses from NCCN/EAU; active surveillance preferred for low risk .<br>
+        • <strong>High‑risk:</strong> EBRT + long‑term ADT + docetaxel is standard (STAMPEDE); ARASAFE (2025) supports 50 mg/m² Q2W as lower‑toxicity alternative .<br>
+        • <strong>mHSPC:</strong> Triple therapy (ADT + docetaxel + abiraterone/darolutamide) is category 1 .<br>
+        • <strong>mCRPC:</strong> 177Lu‑PSMA is now endorsed across all regions; cabazitaxel 20–25 mg/m² after docetaxel .<br>
+        • All abbreviations are spelled out in the glossary above.
+    </div>
+</div>
+
+<script>
+    (function() {
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const tableRows = document.querySelectorAll('#recTable tbody tr');
+
+        function filterTable(tag) {
+            tableRows.forEach(row => {
+                const rowTags = row.getAttribute('data-tags') || '';
+                if (tag === 'all' || rowTags.includes(tag)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                filterTable(this.getAttribute('data-filter'));
+            });
+        });
+
+        filterTable('all');
+    })();
+</script>
+</body>
+</html>
